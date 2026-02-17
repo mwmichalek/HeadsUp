@@ -1,0 +1,6 @@
+@HeadsUp.Api_HostAddress = http://localhost:5051
+
+GET {{HeadsUp.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
