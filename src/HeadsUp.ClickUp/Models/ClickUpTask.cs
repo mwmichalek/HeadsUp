@@ -84,6 +84,45 @@ public class ClickUpTask
 
     [JsonPropertyName("url")]
     public string? Url { get; set; }
+
+    [JsonPropertyName("subtasks")]
+    public List<ClickUpTask> Subtasks { get; set; } = [];
+
+    /// <summary>
+    /// True if this is a top-level task (Initiative) with no parent.
+    /// </summary>
+    [JsonIgnore]
+    public bool IsInitiative => Parent is null;
+
+    /// <summary>
+    /// Takes a flat list of tasks (initiatives + subtasks) and nests subtasks
+    /// under their parent initiative, returning only the top-level initiatives.
+    /// </summary>
+    public static List<ClickUpTask> BuildInitiativeTree(IEnumerable<ClickUpTask> flatTasks)
+    {
+        var tasksById = new Dictionary<string, ClickUpTask>();
+        var initiatives = new List<ClickUpTask>();
+
+        foreach (var task in flatTasks)
+        {
+            task.Subtasks = []; // reset in case already populated
+            tasksById[task.Id] = task;
+        }
+
+        foreach (var task in tasksById.Values)
+        {
+            if (task.Parent is not null && tasksById.TryGetValue(task.Parent, out var parent))
+            {
+                parent.Subtasks.Add(task);
+            }
+            else
+            {
+                initiatives.Add(task);
+            }
+        }
+
+        return initiatives;
+    }
 }
 
 public class ClickUpStatus

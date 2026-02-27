@@ -51,7 +51,8 @@ public static class FamilyEndpoints
         if (!string.IsNullOrEmpty(listId))
         {
             var result = await clickUp.GetTasksAsync(listId, page, subtasks: true, includeClosed: true, statuses: statuses);
-            return Results.Ok(result);
+            var initiatives = ClickUpTask.BuildInitiativeTree(result.Tasks);
+            return Results.Ok(new { tasks = initiatives, count = initiatives.Count });
         }
 
         var allTasks = new List<ClickUpTask>();
@@ -61,7 +62,8 @@ public static class FamilyEndpoints
             allTasks.AddRange(result.Tasks);
         }
 
-        return Results.Ok(new { tasks = allTasks, count = allTasks.Count });
+        var allInitiatives = ClickUpTask.BuildInitiativeTree(allTasks);
+        return Results.Ok(new { tasks = allInitiatives, count = allInitiatives.Count });
     }
 
     private static async Task<IResult> GetTask(
@@ -80,6 +82,7 @@ public static class FamilyEndpoints
     {
         var statuses = string.IsNullOrEmpty(status) ? null : new[] { status };
         var result = await clickUp.GetTasksAsync(listId, page, subtasks: true, includeClosed: true, statuses: statuses);
-        return Results.Ok(result);
+        var initiatives = ClickUpTask.BuildInitiativeTree(result.Tasks);
+        return Results.Ok(new { tasks = initiatives, count = initiatives.Count });
     }
 }
